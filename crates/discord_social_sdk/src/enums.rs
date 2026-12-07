@@ -592,3 +592,25 @@ c_enum! {
         Offline = sys::Discord_RelationshipGroupType::Discord_RelationshipGroupType_Offline,
     }
 }
+
+c_enum! {
+    /// How the Discord client decides when to transmit the user's microphone audio.
+    VoiceInputModeType: sys::Discord_VoiceInputModeType {
+        /// Transmit when voice activity is detected.
+        VoiceActivity = sys::Discord_VoiceInputModeType::Discord_VoiceInputModeType_VoiceActivity,
+        /// Transmit while the push-to-talk shortcut is held.
+        PushToTalk = sys::Discord_VoiceInputModeType::Discord_VoiceInputModeType_PushToTalk,
+    }
+}
+
+c_enum! {
+    /// Whether a member of a Discord client guild voice channel is speaking.
+    GuildVoiceSpeakingState: sys::Discord_DiscordClientGuildVoiceSpeakingState {
+        /// Speaking state is not available for this channel.
+        Unavailable = sys::Discord_DiscordClientGuildVoiceSpeakingState::Discord_DiscordClientGuildVoiceSpeakingState_Unavailable,
+        /// The member is silent.
+        Silent = sys::Discord_DiscordClientGuildVoiceSpeakingState::Discord_DiscordClientGuildVoiceSpeakingState_Silent,
+        /// The member is speaking.
+        Speaking = sys::Discord_DiscordClientGuildVoiceSpeakingState::Discord_DiscordClientGuildVoiceSpeakingState_Speaking,
+    }
+}

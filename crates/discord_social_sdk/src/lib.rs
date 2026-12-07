@@ -36,7 +36,7 @@
 //!
 //! # Coverage
 //!
-//! 502 of the C API's 513 exported functions are wrapped here. The 11 that are
+//! 571 of the C API's 582 exported functions are wrapped here. The 11 that are
 //! not are omitted on purpose:
 //!
 //! - `Discord_Alloc` — the SDK's allocator. Nothing in a Rust program should be
@@ -65,6 +65,7 @@ pub mod channel;
 pub mod client;
 pub mod enums;
 pub mod error;
+pub mod guild_voice;
 pub mod lobby;
 pub mod message;
 pub mod relationship;
@@ -74,7 +75,7 @@ pub use activity::{
     Activity, ActivityAssets, ActivityButton, ActivityInvite, ActivityParty, ActivitySecrets,
     ActivityTimestamps,
 };
-pub use audio::{AudioDevice, VadThresholdSettings};
+pub use audio::{AudioDevice, VadThresholdSettings, VoiceSettings};
 pub use auth::{
     AuthorizationArgs, AuthorizationCodeChallenge, AuthorizationCodeVerifier,
     DeviceAuthorizationArgs,
@@ -83,6 +84,7 @@ pub use call::{Call, CallInfo, VoiceState};
 pub use channel::{Channel, GuildChannel, GuildMinimal, LinkedChannel, LinkedLobby};
 pub use client::{AuthorizationCode, Client, ClientCreateOptions, CurrentUserInfo, Token};
 pub use error::{Error, ErrorKind, Result};
+pub use guild_voice::{GuildVoiceMember, GuildVoiceSnapshot};
 pub use lobby::{Lobby, LobbyMember};
 pub use message::{AdditionalContent, Message, UserMessageSummary};
 pub use relationship::Relationship;

@@ -276,11 +276,18 @@ fn stage_kef_models(src_dir: &Path) {
     stage_runtime_files(src_dir, &refs);
 }
 
-/// `OUT_DIR` is `target/<profile>/build/<pkg>-<hash>/out`; the binaries land in
-/// `target/<profile>` and `target/<profile>/deps`.
+/// `OUT_DIR` is `target/<profile>/build/<pkg>-<hash>/out`, or
+/// `target/<profile>/build/<pkg>/<hash>/out` under Cargo's newer build-dir
+/// layout; the binaries land in `target/<profile>` and `target/<profile>/deps`.
+/// Find the profile directory as the parent of the nearest `build` ancestor so
+/// both layouts work.
 fn output_dirs() -> Vec<PathBuf> {
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let Some(profile_dir) = out.ancestors().nth(3) else {
+    let Some(profile_dir) = out
+        .ancestors()
+        .find(|p| p.file_name().is_some_and(|n| n == "build"))
+        .and_then(Path::parent)
+    else {
         return Vec::new();
     };
     let mut dirs = vec![profile_dir.to_path_buf()];

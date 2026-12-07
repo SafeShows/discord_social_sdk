@@ -10,9 +10,14 @@
 //! from a call with [`Call::vad_threshold`](crate::call::Call::vad_threshold)
 //! and configured with
 //! [`Call::set_vad_threshold`](crate::call::Call::set_vad_threshold).
+//!
+//! [`VoiceSettings`] is a snapshot of the user's voice settings in the connected
+//! Discord desktop client, fetched with
+//! [`Client::voice_settings`](crate::Client::voice_settings).
 
 use discord_social_sdk_sys as sys;
 
+use crate::enums::VoiceInputModeType;
 use crate::handle::handle;
 use crate::string;
 
@@ -141,6 +146,160 @@ impl std::fmt::Debug for VadThresholdSettings {
         f.debug_struct("VadThresholdSettings")
             .field("automatic", &self.automatic())
             .field("vad_threshold", &self.vad_threshold())
+            .finish()
+    }
+}
+
+handle! {
+    /// A read-only snapshot of the user's voice settings in the connected
+    /// Discord desktop client.
+    ///
+    /// These belong to the Discord client, not to any individual
+    /// [`Call`](crate::call::Call). Changing a field here changes only this
+    /// copy; it is not sent back to Discord.
+    VoiceSettings(sys::Discord_VoiceSettings) {
+        drop: sys::Discord_VoiceSettings_Drop,
+        clone: sys::Discord_VoiceSettings_Clone,
+    }
+}
+
+impl VoiceSettings {
+    /// Whether the user is self-muted.
+    pub fn self_mute(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SelfMute(self.raw_ptr()) }
+    }
+
+    /// Set [`self_mute`](Self::self_mute) on this copy.
+    pub fn set_self_mute(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetSelfMute(self.as_raw_mut(), value) }
+    }
+
+    /// Whether the user is self-deafened.
+    pub fn self_deaf(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SelfDeaf(self.raw_ptr()) }
+    }
+
+    /// Set [`self_deaf`](Self::self_deaf) on this copy.
+    pub fn set_self_deaf(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetSelfDeaf(self.as_raw_mut(), value) }
+    }
+
+    /// Microphone volume, from 0 to 100.
+    pub fn input_volume(&self) -> f32 {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_InputVolume(self.raw_ptr()) }
+    }
+
+    /// Set [`input_volume`](Self::input_volume) on this copy.
+    pub fn set_input_volume(&mut self, value: f32) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetInputVolume(self.as_raw_mut(), value) }
+    }
+
+    /// Speaker volume, from 0 to 200.
+    pub fn output_volume(&self) -> f32 {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_OutputVolume(self.raw_ptr()) }
+    }
+
+    /// Set [`output_volume`](Self::output_volume) on this copy.
+    pub fn set_output_volume(&mut self, value: f32) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetOutputVolume(self.as_raw_mut(), value) }
+    }
+
+    /// Whether automatic gain control is on.
+    pub fn automatic_gain_control(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_AutomaticGainControl(self.raw_ptr()) }
+    }
+
+    /// Set [`automatic_gain_control`](Self::automatic_gain_control) on this copy.
+    pub fn set_automatic_gain_control(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetAutomaticGainControl(self.as_raw_mut(), value) }
+    }
+
+    /// Whether echo cancellation is on.
+    pub fn echo_cancellation(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_EchoCancellation(self.raw_ptr()) }
+    }
+
+    /// Set [`echo_cancellation`](Self::echo_cancellation) on this copy.
+    pub fn set_echo_cancellation(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetEchoCancellation(self.as_raw_mut(), value) }
+    }
+
+    /// Whether noise suppression is on.
+    pub fn noise_suppression(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_NoiseSuppression(self.raw_ptr()) }
+    }
+
+    /// Set [`noise_suppression`](Self::noise_suppression) on this copy.
+    pub fn set_noise_suppression(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetNoiseSuppression(self.as_raw_mut(), value) }
+    }
+
+    /// Whether Krisp noise cancellation is on.
+    pub fn noise_cancellation(&self) -> bool {
+        // SAFETY: a read-only getter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_NoiseCancellation(self.raw_ptr()) }
+    }
+
+    /// Set [`noise_cancellation`](Self::noise_cancellation) on this copy.
+    pub fn set_noise_cancellation(&mut self, value: bool) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetNoiseCancellation(self.as_raw_mut(), value) }
+    }
+
+    /// When the client transmits microphone audio.
+    pub fn input_mode(&self) -> VoiceInputModeType {
+        // SAFETY: a read-only getter on a live handle.
+        VoiceInputModeType::from_raw(unsafe { sys::Discord_VoiceSettings_InputMode(self.raw_ptr()) })
+    }
+
+    /// Set [`input_mode`](Self::input_mode) on this copy.
+    pub fn set_input_mode(&mut self, value: VoiceInputModeType) {
+        // SAFETY: a plain setter on a live handle.
+        unsafe { sys::Discord_VoiceSettings_SetInputMode(self.as_raw_mut(), value.into_raw()) }
+    }
+
+    /// Display string for the push-to-talk key, such as `"SHIFT + F"`.
+    ///
+    /// Empty when nothing is bound.
+    pub fn ptt_key(&self) -> String {
+        // SAFETY: the getter fills the out-parameter and transfers the buffer to us.
+        unsafe { string::out(|out| sys::Discord_VoiceSettings_PttKey(self.raw_ptr(), out)) }
+    }
+
+    /// Set [`ptt_key`](Self::ptt_key) on this copy.
+    pub fn set_ptt_key(&mut self, value: &str) {
+        // SAFETY: the SDK copies the string before returning, so borrowing is sound.
+        unsafe { sys::Discord_VoiceSettings_SetPttKey(self.as_raw_mut(), string::borrow(value)) }
+    }
+}
+
+impl std::fmt::Debug for VoiceSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VoiceSettings")
+            .field("self_mute", &self.self_mute())
+            .field("self_deaf", &self.self_deaf())
+            .field("input_mode", &self.input_mode())
+            .field("ptt_key", &self.ptt_key())
+            .field("input_volume", &self.input_volume())
+            .field("output_volume", &self.output_volume())
+            .field("automatic_gain_control", &self.automatic_gain_control())
+            .field("echo_cancellation", &self.echo_cancellation())
+            .field("noise_suppression", &self.noise_suppression())
+            .field("noise_cancellation", &self.noise_cancellation())
             .finish()
     }
 }

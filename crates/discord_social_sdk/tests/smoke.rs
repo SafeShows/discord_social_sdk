@@ -207,6 +207,61 @@ fn callbacks_are_registered_and_their_closures_released() {
     assert_eq!(Rc::strong_count(&witness), 1);
 }
 
+#[test]
+fn guild_voice_member_round_trips() {
+    use discord_social_sdk::GuildVoiceMember;
+    use discord_social_sdk::enums::GuildVoiceSpeakingState;
+
+    let mut m = GuildVoiceMember::new();
+    m.set_user_id(42);
+    m.set_display_name("Display");
+    m.set_avatar_hash(Some("abc"));
+    m.set_self_mute(true);
+    m.set_speaking(GuildVoiceSpeakingState::Speaking);
+
+    let c = m.clone();
+    m.set_avatar_hash(None);
+    assert_eq!(m.avatar_hash(), None);
+    assert_eq!(c.user_id(), 42);
+    assert_eq!(c.display_name(), "Display");
+    assert_eq!(c.avatar_hash().as_deref(), Some("abc"));
+    assert!(c.self_mute() && !c.deaf());
+    assert_eq!(c.speaking(), GuildVoiceSpeakingState::Speaking);
+}
+
+#[test]
+fn new_event_callbacks_release_their_closures() {
+    let _guard = exclusive();
+    let witness = Rc::new(());
+    let mut client = Client::new();
+
+    // Register every handler added with guild voice and voice settings, each
+    // holding a clone of the witness, then replace them all.
+    macro_rules! each {
+        ($($m:ident($($arg:pat),*)),* $(,)?) => {
+            $({ let w = Rc::clone(&witness); client.$m(move |$($arg),*| { let _ = &w; }); })*
+            $(client.$m(|$($arg),*| {});)*
+        };
+    }
+    each!(
+        on_guild_voice_channel_error(_, _),
+        on_guild_voice_member_added(_, _),
+        on_guild_voice_member_removed(_, _),
+        on_guild_voice_member_updated(_, _),
+        on_guild_voice_speaking_started(_, _),
+        on_guild_voice_speaking_stopped(_, _),
+        on_voice_channel_selected(_),
+        on_voice_connection_status_changed(_),
+        on_voice_settings_updated(_),
+    );
+
+    // Most setters free the replaced closure on the next pump, but the SDK holds
+    // the voice-settings one until the client drops, so assert after that.
+    drop(client);
+    run_callbacks();
+    assert_eq!(Rc::strong_count(&witness), 1, "replaced closures must be released");
+}
+
 /// Pins down what is actually guaranteed about log sink lifetime.
 ///
 /// Teardown here is deliberately *not* asserted: the debug SDK never frees a log

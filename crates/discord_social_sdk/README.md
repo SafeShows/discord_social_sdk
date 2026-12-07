@@ -6,7 +6,7 @@ Safe Rust bindings to the [Discord Social SDK](https://discord.com/developers/do
 📖 **[API documentation](https://safeshows.github.io/discord_social_sdk/)**
 
 Handles become RAII types, optional fields become `Option`, fallible calls become
-`Result`, and callbacks become closures. 502 of the C API's 513 exported
+`Result`, and callbacks become closures. 571 of the C API's 582 exported
 functions are wrapped; the raw layer lives in
 [`discord_social_sdk_sys`](https://crates.io/crates/discord_social_sdk_sys).
 

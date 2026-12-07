@@ -7,6 +7,7 @@
 //! - this module — construction, connection lifecycle, status, logging, version
 //! - `auth` — OAuth2, tokens, provisional accounts
 //! - `voice` — calls, audio devices, capture and playback settings
+//! - `guild_voice` — guild voice channels in the Discord desktop client
 //! - `lobby` — creating, joining and observing lobbies
 //! - `messaging` — sending and reading messages
 //! - `relationships` — friends, blocking, friend requests
@@ -40,6 +41,7 @@
 //! ```
 
 mod auth;
+mod guild_voice;
 mod lobby;
 mod messaging;
 mod presence;

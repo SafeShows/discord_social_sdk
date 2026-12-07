@@ -215,6 +215,18 @@ impl Message {
         }
     }
 
+    /// An additional display name for the author, if one was set.
+    ///
+    /// This is an optional, game-provided name (such as a character name) that
+    /// the game or lobby integration associated with the author for this lobby.
+    pub fn additional_name(&self) -> Option<String> {
+        // SAFETY: read-only call; the out-parameter is initialised and ownership
+        // transferred only when the call returns `true`.
+        unsafe {
+            string::out_opt(|out| sys::Discord_MessageHandle_AdditionalName(self.raw_ptr(), out))
+        }
+    }
+
     /// The application ID associated with this message, if any.
     ///
     /// Identifies whether the message came from another child application in

@@ -82,6 +82,7 @@ impl_span! {
     sys::Discord_GuildMinimalSpan => sys::Discord_GuildMinimal,
     sys::Discord_GuildChannelSpan => sys::Discord_GuildChannel,
     sys::Discord_UserHandleSpan => sys::Discord_UserHandle,
+    sys::Discord_DiscordClientGuildVoiceMemberSpan => sys::Discord_DiscordClientGuildVoiceMember,
 }
 
 /// Adopt a span delivered by value as a callback argument.

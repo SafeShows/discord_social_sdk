@@ -43,7 +43,7 @@
 //! transmitted. See that method for the buffer contract.
 
 use super::Client;
-use crate::audio::AudioDevice;
+use crate::audio::{AudioDevice, VoiceSettings};
 use crate::call::Call;
 use crate::error::{Result, to_result};
 use crate::{callback, span, string};
@@ -778,6 +778,80 @@ impl Client {
         // SAFETY: the SDK owns the boxed closure and frees it via `free_fn`.
         unsafe {
             sys::Discord_Client_SetNoAudioInputCallback(
+                self.as_raw_mut(),
+                Some(tramp::<F>),
+                callback::free_fn::<F>(),
+                callback::persistent_userdata(callback),
+            )
+        }
+    }
+
+    // ---- Discord client voice settings ----
+
+    /// Asynchronously fetch the user's voice settings from the connected Discord
+    /// desktop client.
+    ///
+    /// Requires a running Discord desktop client and an approved Social SDK
+    /// integration.
+    ///
+    /// Completes through [`run_callbacks`](crate::run_callbacks).
+    pub fn voice_settings<F>(&mut self, callback: F)
+    where
+        F: FnOnce(Result<VoiceSettings>) + 'static,
+    {
+        unsafe extern "C" fn tramp<F>(
+            result: *mut sys::Discord_ClientResult,
+            settings: *mut sys::Discord_VoiceSettings,
+            userdata: *mut c_void,
+        ) where
+            F: FnOnce(Result<VoiceSettings>) + 'static,
+        {
+            // SAFETY: `userdata` is the boxed `F`. The settings handle is owned by
+            // us — the C++ wrapper adopts `*settings` as owned — so it is read out
+            // by value. Claimed before the result is inspected so a failed
+            // request does not leak it.
+            unsafe {
+                callback::dispatch_once::<F>(userdata, |f| {
+                    let settings = VoiceSettings::from_raw(std::ptr::read(settings));
+                    f(to_result(result).map(|()| settings))
+                })
+            }
+        }
+        // SAFETY: the SDK owns the boxed closure and frees it via `free_fn`.
+        unsafe {
+            sys::Discord_Client_GetVoiceSettings(
+                self.as_raw_mut(),
+                Some(tramp::<F>),
+                callback::free_fn::<Option<F>>(),
+                callback::once_userdata(callback),
+            )
+        }
+    }
+
+    /// Be notified whenever the user's voice settings change in the connected
+    /// Discord desktop client.
+    ///
+    /// Requires the same access as [`voice_settings`](Self::voice_settings). The
+    /// callback never fires if the client refuses the subscription.
+    pub fn on_voice_settings_updated<F>(&mut self, callback: F)
+    where
+        F: FnMut(VoiceSettings) + 'static,
+    {
+        unsafe extern "C" fn tramp<F: FnMut(VoiceSettings) + 'static>(
+            settings: *mut sys::Discord_VoiceSettings,
+            userdata: *mut c_void,
+        ) {
+            // SAFETY: `userdata` is the boxed `F`; the settings handle is
+            // transferred to us, as the C++ wrapper assumes.
+            unsafe {
+                callback::dispatch_mut::<F>(userdata, |f| {
+                    f(VoiceSettings::from_raw(std::ptr::read(settings)))
+                })
+            }
+        }
+        // SAFETY: the SDK owns the boxed closure and frees it via `free_fn`.
+        unsafe {
+            sys::Discord_Client_SetVoiceSettingsUpdatedCallback(
                 self.as_raw_mut(),
                 Some(tramp::<F>),
                 callback::free_fn::<F>(),
