@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["reset_callbacks","run_callbacks","set_free_threaded"],"mod":["activity","audio","auth","call","channel","client","enums","error","lobby","message","relationship","user"]};
+window.SIDEBAR_ITEMS = {"fn":["reset_callbacks","run_callbacks","set_free_threaded"],"mod":["activity","audio","auth","call","channel","client","enums","error","guild_voice","lobby","message","relationship","user"]};

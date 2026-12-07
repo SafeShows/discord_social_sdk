@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["AudioDevice","VadThresholdSettings"]};
+window.SIDEBAR_ITEMS = {"struct":["AudioDevice","VadThresholdSettings","VoiceSettings"]};
